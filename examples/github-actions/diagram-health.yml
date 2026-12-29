@@ -1,0 +1,78 @@
+# Copy to your repository's .github/workflows/diagram-health.yml.
+# Checks embedded x-cmd draw URLs on Markdown changes and on a weekly schedule.
+# Display of a URL diagram does not need CI; this guards against broken URLs.
+name: Diagram health
+
+on:
+  pull_request:
+    paths:
+      - "**.md"
+      - ".github/workflows/diagram-health.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-draw-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate embedded draw URLs (allowlisted hosts only)
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
+
+          ALLOWED = {"x-cmd.com", "www.x-cmd.com"}
+
+          class SafeRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  u = urllib.parse.urlsplit(newurl)
+                  if u.scheme != "https" or u.hostname not in ALLOWED:
+                      raise RuntimeError(f"redirect blocked: {newurl}")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          opener = urllib.request.build_opener(SafeRedirect)
+          headers = {"User-Agent": "repoviz/1.0 (+https://x-cmd.com/draw)"}
+          patterns = [
+              re.compile(r"!\[[^\]]*\]\(\s*(https://(?:www\.)?x-cmd\.com/draw[^\s\)\"'`<]+)"),
+              re.compile(r"src=[\"']\s*(https://(?:www\.)?x-cmd\.com/draw[^\s\)\"'`<]+)"),
+          ]
+          urls = set()
+          for p in pathlib.Path(".").rglob("*.md"):
+              if ".git" in p.parts:
+                  continue
+              text = p.read_text(encoding="utf-8")
+              for pat in patterns:
+                  for m in pat.finditer(text):
+                      u = m.group(1).rstrip(".,;:>")
+                      if not u.endswith(("%0A", "?", "=")):
+                          urls.add(u)
+
+          if not urls:
+              print("No embedded x-cmd draw URLs found.")
+              sys.exit(0)
+
+          def check(u):
+              try:
+                  req = urllib.request.Request(u, headers=headers)
+                  with opener.open(req, timeout=30) as r:
+                      body = r.read(4 * 1024 * 1024)
+                      ok = body.lstrip().startswith(b"<") or body[:4] == b"\x89PNG"
+                      return u, ok, "" if ok else "unexpected content type"
+              except Exception as e:
+                  return u, False, str(e)
+
+          failed = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              for u, ok, err in pool.map(check, sorted(urls)):
+                  print(("PASS" if ok else f"FAIL ({err})") + " " + u[:110])
+                  if not ok:
+                      failed.append(u)
+
+          print(f"{len(urls) - len(failed)}/{len(urls)} diagram URLs passed")
+          sys.exit(1 if failed else 0)
+          PY
