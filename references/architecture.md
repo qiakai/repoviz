@@ -8,6 +8,18 @@ Patterns that fit: layered tiers (client → edge → service → data), request
 
 ## URL Schema & Encoding Rule
 
+**Privacy before encoding, rendering, or embedding:** an `x-cmd.com/draw` URL
+carries its labels (node captions, edge labels, and for flowcharts program text)
+in plain percent-encoded query parameters — **percent-encoding is not encryption**.
+Requests to `x-cmd.com` transmit those labels to the renderer (visible in server
+access logs), and embedding a URL in a public README or chat lets viewers and image
+proxies fetch them automatically. Never put secrets, credentials, or sensitive
+internal system names in labels. For confidential repositories, warn the user and
+obtain **explicit approval before** rendering, running network L1 validation,
+exporting from the renderer, or embedding URLs in a public README — or use a locally
+installed draw CLI / local SVG rendering fully offline without contacting the
+renderer. Network L1 checks are optional and permission-gated (see below).
+
 ```
 https://x-cmd.com/draw/archmap?n=<node>[&n=<node>...][&e=<edge>...][&b=<boundary>...][&title=][&t=][&scheme=][&w=][&h=]
 ```

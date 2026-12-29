@@ -15,7 +15,7 @@
 <img src="https://img.shields.io/badge/Windsurf-native-blue" alt="Windsurf">
 <img src="https://img.shields.io/badge/Codex%20CLI-compatible-blue" alt="Codex CLI">
 <img src="https://img.shields.io/badge/OpenCode-compatible-blue" alt="OpenCode">
-<img src="https://img.shields.io/badge/ClawHub-0.3.6-blue" alt="ClawHub 0.3.6">
+<img src="https://img.shields.io/badge/ClawHub-0.3.7-blue" alt="ClawHub 0.3.7">
 </p>
 
 </div>
@@ -43,7 +43,7 @@ clawhub install repoviz
 *15 秒工作流演示（基于 `vuejs/core` 真实分析结果制作；为控制时长，扫描过程旁白做了压缩，图中的 draw URL、L1 渲染校验和幂等 `inject_readme.sh` 写入均真实执行）。*
 
 <details>
-<summary>手动安装（不用 npx）</summary>
+<summary>手动安装（git clone）</summary>
 
 把整个目录放进对应 Agent 的 skills 目录即可：
 

@@ -113,12 +113,18 @@ Map only at encode time; grammar details live in the per-type references.
 
 | Layer | Checks | Tool |
 |---|---|---|
-| L1 Syntax | URL reachable, renders as SVG/PNG, encoding legal | `bash scripts/validate.sh <url>...` |
-| L2 Structure | IR: duplicate ids, dangling edge refs, label collisions, node budget | `bash scripts/validate.sh --ir <file.json>` |
-| L3 Fact | Every `inferred`/`unknown` item re-grounded in source, or flagged | Agent re-reads the cited files |
+| L1 Render (network — opt-in) | URL reachable, renders as SVG/PNG, encoding legal | `bash scripts/validate.sh <url>...` (network GET to x-cmd.com; only with permission — see below) |
+| L2 Structure (local — offline) | IR: duplicate ids, dangling edge refs, label collisions, node budget | `bash scripts/validate.sh --ir <file.json>` (runs locally; no network) |
+| L3 Fact (local) | Every `inferred`/`unknown` item re-grounded in source, or flagged | Agent re-reads the cited files (no network) |
 
-Run L1+L2 before delivering any suite; L3 is part of the analysis loop. On a 4xx
-the response body is plain text with a correction example — read it, fix, re-run.
+**L2 and L3 run locally and are always performed before delivering a suite. L1 is
+never mandatory.** L1 fetches the diagram URL and therefore **sends its labels to
+`x-cmd.com`**; run L1 only when external rendering is permitted (for confidential
+repositories, warn the user and get **explicit approval** first — otherwise report
+`L1 skipped (privacy)`). Offline URL checks (legal percent-encoding, no raw spaces
+or unescaped `&`) can always be done locally without network calls. If L1 was
+permitted and returns a 4xx, the response body is plain text with a correction
+example — fix the offending parameter and retry once.
 
 ## Quality Report
 
@@ -128,7 +134,7 @@ Append after the diagram suite (default mode, no file writes):
 Repository Analysis — <repo> (<scan_mode>, <commit>)
 Files inspected: 128 | Modules identified: 12 | Relationships: 34
 Evidence: verified 28 · inferred 5 · unknown 1
-Validation: L1 pass · L2 pass · L3: 1 unresolved (flagged below)
+Validation: L1 pass|skipped (privacy) · L2 pass · L3: 1 unresolved (flagged below)
 ```
 
 2–5 bullets may follow on the most interesting findings (heaviest coupling, lone

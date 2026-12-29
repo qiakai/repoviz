@@ -15,7 +15,7 @@ English | [简体中文](README.zh.md)
 <img src="https://img.shields.io/badge/Windsurf-native-blue" alt="Windsurf">
 <img src="https://img.shields.io/badge/Codex%20CLI-compatible-blue" alt="Codex CLI">
 <img src="https://img.shields.io/badge/OpenCode-compatible-blue" alt="OpenCode">
-<img src="https://img.shields.io/badge/ClawHub-0.3.6-blue" alt="ClawHub 0.3.6">
+<img src="https://img.shields.io/badge/ClawHub-0.3.7-blue" alt="ClawHub 0.3.7">
 </p>
 
 </div>
@@ -43,7 +43,7 @@ No packages to run for rendering, no build step, no API keys, and no local HTML 
 *15-second workflow demo on `vuejs/core` (agent scan narration is condensed for time; the draw URLs, L1 render check, and idempotent `inject_readme.sh` writes are executed for real).*
 
 <details>
-<summary>Manual install (no npx required)</summary>
+<summary>Manual install (git clone)</summary>
 
 Copy this folder into your agent's skills directory:
 
