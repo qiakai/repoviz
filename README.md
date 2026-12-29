@@ -15,7 +15,7 @@ English | [简体中文](README.zh.md)
 <img src="https://img.shields.io/badge/Windsurf-native-blue" alt="Windsurf">
 <img src="https://img.shields.io/badge/Codex%20CLI-compatible-blue" alt="Codex CLI">
 <img src="https://img.shields.io/badge/OpenCode-compatible-blue" alt="OpenCode">
-<img src="https://img.shields.io/badge/ClawHub-0.3.5%20benign-green" alt="ClawHub 0.3.5 benign">
+<img src="https://img.shields.io/badge/ClawHub-0.3.6-blue" alt="ClawHub 0.3.6">
 </p>
 
 </div>

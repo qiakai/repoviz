@@ -43,6 +43,36 @@ Icons use `namespace:name` tokens; confirmed namespaces include `aws:*` (e.g. `a
 
 **CJK note for PNG export:** the rasterizer embeds a subsetted Noto Sans SC (GB2312 level-1 only). Rare characters outside the subset (e.g. `渲`) render as tofu in **PNG** output. SVG output is unaffected. Prefer common synonyms in Chinese PNG labels (`渲染` → `生成`).
 
+## Verified layout presets (arch2 + t=shadcn, tested 2026-12-29)
+
+Pixel positions `p<x>,<y>` (where `x,y` is the box's top-left pixel coordinate;
+boxes are ~62px tall and auto-sized in width by label text, typically ~176–260px)
+give cleaner results than cramped default grid spacing because long routes have
+canvas margin instead of clipping labels at the left edge. Two tested presets from real
+repository showcases:
+
+- **4 columns × 3 rows (12 nodes, `w=1230&h=720`):**
+  `x` = `70, 360, 650, 940` per column; `y` = `100, 275, 450` per row.
+  Example positions: row 0 `p70,100 p360,100 p650,100 p940,100`, etc.
+- **3 columns × 4 rows (12 nodes, `w=1000&h=880`):**
+  `x` = `80, 380, 680` per column; `y` = `100, 275, 450, 625` per row.
+
+Layout rules that keep URLs readable and edges unclipped:
+
+1. For ~10+ nodes, set explicit `pos` and order nodes by adjacency (consumer near the
+   modules it imports/calls). Favor edges between neighboring columns or in the same
+   straight vertical column; avoid edges that skip over two intermediate boxes, which
+   the renderer routes around the outer perimeter.
+2. Make every `b=` boundary cover a contiguous non-overlapping row or rectangle in
+   the final positions — renaming/reordering nodes without updating `b=` members
+   causes overlapping boundary boxes.
+3. Fit `w` and `h` to occupied positions (`w` slightly larger than rightmost box edge
+   + margin, `h` including ~90px legend strip at the bottom) so 3-column diagrams
+   don't leave a wide blank band on the right.
+4. Encode boundary labels with `%20`/`%26` (`b=Runtime%20%26%20SSR;id1%20id2`), and
+   verify a visually clean export locally before putting it into a public README
+   when layout matters.
+
 ## Minimal Working Example (5 nodes)
 
 Raw definition (readable form):
